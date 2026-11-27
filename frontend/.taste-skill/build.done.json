@@ -1,0 +1,11 @@
+{
+ "page": "dist/index.html",
+ "url": null,
+ "root": "dist",
+ "kind": "software",
+ "category": "AI-assisted coding assessments",
+ "primary": "Try the demo",
+ "rounds": 3,
+ "start": "2026-11-27T20:40:00.135Z",
+ "by": "gate.mjs --start"
+}

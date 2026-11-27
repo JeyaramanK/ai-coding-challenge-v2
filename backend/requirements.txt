@@ -1,0 +1,12 @@
+anthropic==2.14.0
+anyio==4.16.0
+et_xmlfile==2.0.0
+fastapi==0.118.0
+httpx==0.29.0
+openpyxl==3.1.5
+pydantic==2.11.9
+pydantic_core==2.33.2
+pytest==8.4.2
+ruff==0.14.0
+starlette==0.48.0
+uvicorn==0.37.0

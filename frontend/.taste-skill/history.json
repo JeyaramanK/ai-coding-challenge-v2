@@ -1,0 +1,20 @@
+{
+ "palettes": [
+  "soot-pale-lime"
+ ],
+ "types": [
+  "funnel"
+ ],
+ "dealt": [
+  "funnel",
+  "urbanist",
+  "instrument"
+ ],
+ "moments": [
+  {
+   "id": "letters-assemble",
+   "at": "2026-11-27T18:24:16.889Z",
+   "seed": "63212a18"
+  }
+ ]
+}

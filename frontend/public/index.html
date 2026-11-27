@@ -1,0 +1,496 @@
+<!doctype html>
+<html lang="en" data-type="software" data-radius="sharp" data-buttons="arrow" data-motion>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>PromptForge: AI-assisted coding assessments for hiring teams</title>
+<meta name="description" content="Candidates solve a coding task with a built-in assistant, then debug a bug injected into their passing code. Every score out of 100 explains itself.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="PromptForge: AI-assisted coding assessments for hiring teams">
+<meta property="og:description" content="A timed coding test that scores how candidates prompt, test and debug with AI, and what it costs in tokens.">
+<meta property="og:image" content="share.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<meta name="theme-color" content="#0f0f0f">
+<!-- <link rel="canonical" href="https://[the client's domain]/"> : domain still to come -->
+<meta name="site-kind" content="software">
+<meta name="page-type" content="software">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Funnel+Display:wght@400..700&family=Funnel+Sans:wght@400..600&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/system.css">
+<link rel="stylesheet" href="assets/ui/cards.css">
+<link rel="stylesheet" href="assets/motion/motion.css">
+<link rel="stylesheet" href="assets/backgrounds/backgrounds.css">
+<link rel="stylesheet" href="assets/layout/layout.css">
+<link rel="stylesheet" href="assets/icons/icon.css">
+<style>
+:root {
+  --p-bg: #0f0f0f; --p-surface: #1a1a1a; --p-ink: #ffffff; --p-muted: #8f8f8f;
+  --p-accent: #dafa9c; --p-accent-ink: #0f0f0f; --p-action: #dafa9c; --p-action-ink: #0f0f0f;
+  --p-inv-bg: #ffffff; --p-inv-surface: #ececec; --p-inv-ink: #0f0f0f; --p-inv-muted: #5f5f5f;
+  --p-inv-accent: #0f0f0f; --p-inv-accent-ink: #ffffff; --p-inv-action: #0f0f0f; --p-inv-action-ink: #ffffff;
+  --font-display: "Funnel Display", system-ui, sans-serif;
+  --font-text: "Funnel Sans", system-ui, sans-serif;
+  --font-mono: "DM Mono", ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+  --display-weight: 400;
+  --display-tracking: -0.03em;
+  --display-tracking-xl: -0.04em;
+  --ly-scale: 0.98;
+}
+</style>
+<link rel="stylesheet" href="assets/ui/base.css">
+<link rel="stylesheet" href="assets/ui/chat/fragment.css">
+<link rel="stylesheet" href="assets/ui/window/fragment.css">
+<link rel="stylesheet" href="assets/ui/diff-review/fragment.css">
+<link rel="stylesheet" href="assets/ui/checklist/fragment.css">
+<link rel="stylesheet" href="assets/ui/notify/fragment.css">
+<link rel="stylesheet" href="assets/ui/terminal-run/fragment.css">
+<script>document.documentElement.classList.add('m-enter');setTimeout(()=>document.documentElement.classList.add('m-enter-done'),700)</script>
+<script src="assets/backgrounds/backgrounds.js"></script>
+<script>document.documentElement.classList.add('mo-js');setTimeout(()=>document.documentElement.classList.add('mo-safe'),2500)</script>
+<link rel="modulepreload" href="assets/moments/moments.js">
+<link rel="modulepreload" href="assets/moments/lib.js">
+<link rel="modulepreload" href="assets/moments/letters-assemble/moment.js">
+<link rel="stylesheet" href="assets/moments/letters-assemble/moment.css">
+<!-- page CSS: only inside visuals, plus one --p-h per card group -->
+<style>
+  .menu-card .panel { --p-h: 200px; }
+  #steps .panel { --p-h: 336px; }
+  @media (max-width: 639px) { #steps .panel { --p-h: 280px; } }
+
+  /* app-frame recipe (sections-library.md) */
+  .app.ui { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); margin-top: var(--s-7); background: var(--u-bg); border: 1px solid var(--u-border); border-radius: var(--u-r); box-shadow: var(--u-shadow); }
+  .app > .app__pane { position: relative; min-width: 0; min-height: 0; overflow: hidden; }
+  .app > .app__pane + .app__pane { border-left: 1px solid var(--u-line); }
+  .app > .app__pane > .ui-panel { width: 100%; border: 0; border-radius: 0; box-shadow: none; }
+  .app > .app__pane::after { content: ""; position: absolute; inset: auto 0 0 0; height: 64px; background: linear-gradient(transparent, var(--u-bg)); pointer-events: none; }
+  @media (min-width: 1024px) and (max-width: 1279px) { .app.ui { grid-template-columns: minmax(0, 4fr) minmax(0, 8fr); } }
+  @media (max-width: 1023px) {
+    .app.ui { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr); }
+    .app > .app__pane--list { max-height: 252px; }
+    .app > .app__pane--list::after { display: none; }
+    .app .ui-win__side { display: none; }
+    .app .ui-win__body { grid-template-columns: minmax(0, 1fr); }
+    .app > .app__pane + .app__pane { border-left: 0; border-top: 1px solid var(--u-line); }
+  }
+  @media (max-width: 639px) {
+    .app.ui { grid-template-rows: minmax(0, 1fr); }
+    .app > .app__pane--list { display: none; }
+    .app > .app__pane + .app__pane { border-top: 0; }
+  }
+
+  /* the token meter and the scorecard: PromptForge's own UI, drawn inside their frames */
+  .pf-meter, .pf-card { position: absolute; font-family: var(--font-text); color: var(--u-ink); background: var(--u-bg); border: 1px solid var(--u-border); border-radius: var(--u-r); box-shadow: var(--u-shadow); padding: var(--s-5); }
+  .pf-meter { left: 32px; right: 32px; top: 40px; }
+  .pf-meter__top { display: flex; justify-content: space-between; align-items: baseline; gap: var(--s-3); font-size: 14px; color: var(--u-muted); }
+  .pf-meter__num { font-family: var(--font-mono); font-size: 24px; color: var(--u-ink); }
+  .pf-meter__bar { height: 8px; margin: var(--s-3) 0 var(--s-4); background: var(--u-line); border-radius: 4px; overflow: hidden; }
+  .pf-meter__bar i { display: block; height: 100%; width: 72%; background: #b7791f; border-radius: 4px; }
+  .pf-meter__trend { display: flex; align-items: flex-end; gap: 6px; height: 56px; margin-bottom: var(--s-4); }
+  .pf-meter__trend i { flex: 1; background: var(--u-line); border-radius: 2px 2px 0 0; }
+  .pf-meter__trend i.is-hi { background: #b7791f; }
+  .pf-meter__warn { font-size: 14px; line-height: 1.5; padding: var(--s-3); border: 1px solid #b7791f; color: var(--u-ink); border-radius: var(--r-sm); margin-bottom: var(--s-3); }
+  .pf-meter__hint { font-size: 14px; line-height: 1.5; padding: var(--s-3); background: var(--u-fill-2); color: var(--u-ink); border-radius: var(--r-sm); }
+  .pf-meter__hint b, .pf-meter__warn b { font-weight: 500; }
+  .pf-card { left: 40px; right: 40px; top: 48px; }
+  .pf-card__head { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: var(--s-4); font-size: 14px; color: var(--u-muted); }
+  .pf-card__total { font-family: var(--font-display); font-size: 48px; line-height: 1; color: var(--u-ink); }
+  .pf-card__total small { font-size: 18px; color: var(--u-muted); }
+  .pf-card__row { display: grid; grid-template-columns: 1fr auto; gap: 4px var(--s-3); padding: var(--s-3) 0; border-top: 1px solid var(--u-line); font-size: 14px; }
+  .pf-card__row b { font-weight: 500; }
+  .pf-card__row span { font-family: var(--font-mono); }
+  .pf-card__row p { grid-column: 1 / -1; margin: 0; color: var(--u-muted); font-size: 13px; line-height: 1.45; }
+  .pf-card__bar { grid-column: 1 / -1; height: 4px; background: var(--u-line); border-radius: 2px; }
+  .pf-card__bar i { display: block; height: 100%; background: #4d7c0f; border-radius: 2px; }
+  #steps .pf-meter { top: 40px; left: 24px; right: 24px; }
+  .close__word { font-size: min(11.6vw, 190px); line-height: 1.02; padding-bottom: .04em; }
+  @media (max-width: 639px) { .close__word { font-size: 12.4vw; } }
+  .pf-stack { list-style: none; margin: var(--s-6) 0; padding: 0; display: flex; flex-wrap: wrap; gap: var(--s-4) var(--s-6); }
+  #context .mo-la__sub { color: var(--ink); }
+  /* fragments on the lit (sand) ground: a white surface, so the kit's dark UI ink reads on it */
+  .frame--lit { --frag: #ffffff; }
+  /* the statement wraps to 3 lines (13ch): cap its size by the screen's height too, so on a short, wide
+     window the statement, its line and the bars still fit the section's one screen */
+  #context .mo-la__type { font-size: max(48px, min(clamp(56px, 12.5vw, 208px), calc((100svh - 460px) / 2.94))); }
+  .pf-compare { margin-top: var(--s-8); display: grid; gap: var(--s-4); max-width: 960px; }
+  .pf-compare__row { display: grid; grid-template-columns: 200px minmax(0, 1fr) 140px; align-items: center; gap: var(--s-4); font-size: 16px; }
+  .pf-compare__row b { font-family: var(--font-mono); font-weight: 400; text-align: right; }
+  .pf-compare__bar { height: 16px; background: var(--surface); border-radius: var(--r-sm); overflow: hidden; }
+  .pf-compare__bar i { display: block; height: 100%; background: var(--muted); }
+  .pf-compare__row.is-sent .pf-compare__bar i { background: var(--action); }
+  @media (max-width: 639px) { .pf-compare__row { grid-template-columns: minmax(0, 1fr) auto; } .pf-compare__bar { grid-column: 1 / -1; grid-row: 2; } }
+  #scoring .frame--split { aspect-ratio: auto; height: min(680px, calc(100svh - 200px)); }
+  @media (max-width: 1023px) { #scoring .frame--split { height: 520px; } }
+  @media (max-width: 359px) { header.nav > .nav__bar > .nav__actions { display: none; } }
+  @media (min-width: 640px) and (max-width: 1023px) { #steps { --h: 2; } }
+  @media (min-width: 1024px) and (max-width: 1279px) { #steps { --h: 2; } #steps .grid > .card.span-4:has(> .panel) { grid-column: 1 / -1; } #steps .panel { --p-h: max(220px, calc((200svh - 860px) / 3)); } }
+  .pf-term { position: relative; height: max(320px, calc(100svh - 400px)); margin-top: var(--s-6); }
+  @media (min-width: 640px) and (max-width: 1023px) { .pf-term { height: max(240px, calc(100svh - 800px)); } #steps .panel { --p-h: max(300px, calc((200svh - 860px) / 3)); } }
+  @media (max-width: 639px) { .nav__actions > .nav__link { display: none; } .pf-term { height: 180px; } #questions .faq__item:nth-child(4) { display: none; } }
+  .pf-stack li { display: flex; align-items: center; gap: var(--s-3); font-size: 16px; }
+  @media (max-width: 639px) { .pf-meter { left: 16px; right: 16px; top: 24px; } .pf-card { left: 16px; right: 16px; top: 24px; } }
+</style>
+</head>
+<body>
+<!-- type: software
+     deal: hero split, nav nav-cards, close close-word, footer footer-dark, rhythm surface-pairs, buttons arrow, mark arc,
+           palette soot-pale-lime (the near-black of the editor and terminal developers already work in; lime reads as a passing test),
+           type funnel, radius sharp, grounds none, effect none
+     moments: letters-assemble in #context (the one statement section) -->
+<header class="nav">
+  <div class="wrap nav__bar">
+    <a class="skip-link" href="#top">Skip to content</a>
+    <a class="nav__logo" href="#top"><span class="mark" data-mark="arc" aria-hidden="true"></span>PromptForge</a>
+    <nav class="nav__links" aria-label="Main">
+      <div class="nav__item">
+        <a class="nav__link" href="#review">Product <svg class="chev" viewBox="0 0 12 12" aria-hidden="true"><path d="M3 4.5l3 3 3-3" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
+        <div class="nav__menu">
+          <div class="wrap grid">
+            <a class="menu-card span-4" href="app.html#/join">
+              <div class="panel"><div class="stage stage--fade-br"><div class="at-corner">
+                <div class="ui pf-meter" role="img" aria-label="Token meter with 7,640 tokens left" style="position:relative;left:auto;right:auto;top:auto;width:360px">
+                  <div class="pf-meter__top"><span>Tokens left</span><span class="pf-meter__num">7,640</span></div>
+                  <div class="pf-meter__bar"><i style="width:49%;background:var(--action)"></i></div>
+                </div>
+              </div></div></div>
+              <span class="t-card">Candidate workspace</span>
+              <span class="t-small muted">Chat, code, tests and the token meter</span>
+            </a>
+            <a class="menu-card span-4" href="app.html#/evaluator">
+              <div class="panel"><div class="stage stage--fade-br"><div class="at-corner">
+                <div class="ui pf-card" role="img" aria-label="Scorecard showing 96 out of 100" style="position:relative;left:auto;right:auto;top:auto;width:360px">
+                  <div class="pf-card__head"><span>Aarav Mehta</span><span class="pf-card__total">96<small> / 100</small></span></div>
+                </div>
+              </div></div></div>
+              <span class="t-card">Evaluator review</span>
+              <span class="t-small muted">Scorecards with a reason for every point</span>
+            </a>
+            <a class="menu-card span-4" href="app.html#/admin">
+              <div class="panel"><div class="stage stage--fade-br"><div class="at-corner">
+                <div class="ui pf-card" role="img" aria-label="Challenge settings" style="position:relative;left:auto;right:auto;top:auto;width:360px">
+                  <div class="pf-card__head"><span>Merge Overlapping Intervals</span><span>30 min</span></div>
+                </div>
+              </div></div></div>
+              <span class="t-card">Admin console</span>
+              <span class="t-small muted">Tests, time limits, rubric and budgets</span>
+            </a>
+          </div>
+        </div>
+      </div>
+      <div class="nav__item"><a class="nav__link" href="#scoring">Scoring</a></div>
+      <div class="nav__item"><a class="nav__link" href="#context">Tokens</a></div>
+      <div class="nav__item"><a class="nav__link" href="#steps">Steps</a></div>
+      <div class="nav__item"><a class="nav__link" href="#questions">Questions</a></div>
+    </nav>
+    <div class="nav__actions">
+      <a class="nav__link" href="app.html#/admin">Sign in</a>
+      <a class="btn btn--primary" href="app.html#/join">Try the demo</a>
+    </div>
+    <button class="nav__toggle" type="button" aria-expanded="false" aria-label="Menu">
+      <svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><path d="M2 5h14M2 13h14" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+    </button>
+  </div>
+</header>
+
+<main id="top">
+  <section class="hero hero--split" data-enter aria-labelledby="hero-h">
+    <div class="wrap"><div class="hero-text grid hero__grid">
+      <div class="hero__text span-5">
+        <p class="hero__kicker"><span class="dot" aria-hidden="true"></span>Demo challenge: 30 minutes, 15,000 tokens</p>
+        <h1 id="hero-h">Coding tests for AI-assisted developers</h1>
+        <p class="hero__lead">Candidates prompt a built-in assistant, run the tests, then fix a bug planted in their passing code. Each score out of 100 gives the reason for every point.</p>
+        <div class="btn-row">
+          <a class="btn btn--primary" href="app.html#/join">Try the demo<svg class="m-arrow" viewBox="0 0 12 12" aria-hidden="true"><path class="m-arrow__stem" d="M1 6h8"/><path class="m-arrow__head" d="M4.5 2.5 8 6l-3.5 3.5"/></svg></a>
+          <a class="btn btn--secondary" href="app.html#/evaluator">See scorecards</a>
+        </div>
+      </div>
+      <div class="hero__media span-6 start-7 frame--lit" role="img" aria-label="The assistant fixing a failing test while the token meter shows 7,640 tokens left">
+        <div class="stage stage--fade-b"><div class="at-rise to-edge fit" style="--fit-max:440px;--ay:56px" data-ui-loop>
+          <div class="ui ui-panel ui-chat" data-ui="chat">
+            <div class="ui-head">
+              <span class="ui-agent" aria-hidden="true"></span>
+              <div class="ui-title">Assistant</div>
+              <span class="ui-chat__online">Prompt 3 of 3</span>
+              <span class="ui-spacer"></span>
+            </div>
+            <div class="ui-chat__body">
+              <div class="ui-chat__day">Merge Overlapping Intervals, 14:12 left</div>
+              <div class="ui-msg ui-msg--me" data-chat-q><span class="ui-msg__text">touching_intervals fails: (1,4) and (4,5) should merge into (1,5). Make the overlap check inclusive.</span></div>
+              <div class="ui-msg ui-msg--bot" data-chat-a>
+                <span class="ui-agent ui-msg__av" aria-hidden="true"></span>
+                <span class="ui-msg__col">
+                  <span class="ui-chat__typing" aria-hidden="true"><i></i><i></i><i></i></span>
+                  <span class="ui-chat__answer">Changed <b>start &lt; end</b> to <b>start &lt;= end</b> in the merge loop. Nothing else moved.</span>
+                  <span class="ui-chat__srcs"><span class="ui-chat__src"><img class="ic" src="assets/icons/python.svg" alt="" width="14" height="14">solution.py</span><span class="ui-chat__src">3 of 3 public tests pass</span></span>
+                </span>
+              </div>
+            </div>
+            <div class="ui-chat__input"><span class="ui-chat__ph">Ask the assistant</span><span class="ui-chat__send" aria-hidden="true"><svg viewBox="0 0 16 16" width="14" height="14"><path d="M8 13V3.5M3.8 7.5 8 3.3l4.2 4.2" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg></span></div>
+          </div>
+        </div></div>
+        <div class="ly-float">
+          <div class="ly-float__row"><span class="ly-live">Token budget</span><span>49% used</span></div>
+          <div class="ly-float__title">7,640 tokens left for this session</div>
+        </div>
+      </div>
+    </div></div>
+  </section>
+
+  <section class="section" id="review" aria-labelledby="review-h">
+    <div class="wrap">
+      <div class="grid">
+        <div class="span-5"><h2 id="review-h">Every candidate and every fix in one review</h2></div>
+        <div class="span-6 start-7"><p>The list shows each candidate's score and token spend. Open one to see the planted regression, the fix the assistant suggested, and the debug tests it passed.</p><a class="link" href="app.html#/evaluator">See scorecards</a></div>
+      </div>
+      <div class="ui app fill" role="img" aria-label="Evaluator review: nine candidates beside the diff of one candidate's bug fix" data-ui-pause-host>
+        <div class="app__pane app__pane--list">
+          <div class="ui ui-panel ui-win" data-ui="window" data-open="Debugging" data-work="Scoring" data-done="Scored">
+            <div class="ui-win__bar">
+              <span class="ui-dots" aria-hidden="true"><i></i><i></i><i></i></span>
+              <span class="ui-win__crumb">Intervals <i>/</i> <b>Candidates</b></span>
+              <span class="ui-spacer"></span>
+              <span class="ui-win__search" aria-hidden="true"><svg class="ui-icon" viewBox="0 0 16 16"><circle cx="7" cy="7" r="4.5"/><path d="m10.5 10.5 3 3"/></svg><span class="ui-win__ph">Search</span><span class="ui-kbd">/</span></span>
+            </div>
+            <div class="ui-win__body">
+              <nav class="ui-win__side" aria-hidden="true">
+                <span class="ui-win__nav is-on"><svg class="ui-icon" viewBox="0 0 16 16"><circle cx="8" cy="6" r="2.5"/><path d="M3.5 13.5c.6-2.3 2.4-3.5 4.5-3.5s3.9 1.2 4.5 3.5"/></svg>All<em>9</em></span>
+                <span class="ui-win__nav"><svg class="ui-icon" viewBox="0 0 16 16"><circle cx="8" cy="8" r="5.5"/><path d="M8 5v3l2 1.5"/></svg>Live<em>2</em></span>
+                <span class="ui-win__nav"><svg class="ui-icon" viewBox="0 0 16 16"><path d="m3.5 8.4 2.8 2.8 6.2-6.4"/></svg>Scored<em>7</em></span>
+                <span class="ui-win__label">Flags</span>
+                <span class="ui-win__nav"><span class="ui-win__hash">#</span>Budget</span>
+                <span class="ui-win__nav"><span class="ui-win__hash">#</span>Tab away</span>
+              </nav>
+              <div class="ui-win__main">
+                <div class="ui-win__cols" aria-hidden="true"><span>Candidate</span><span>Score and tokens</span><span>Status</span><span>Time</span></div>
+                <ul class="ui-win__rows">
+                  <li class="ui-win__row" data-row><span class="ui-avatar" data-tone="1">AM</span><span class="ui-win__who">Aarav Mehta</span><span class="ui-win__sub">96 / 100 · 946 tokens</span><span class="ui-win__st is-done" data-st>Scored</span><span class="ui-win__age">6m</span></li>
+                  <li class="ui-win__row" data-row><span class="ui-avatar" data-tone="3">KO</span><span class="ui-win__who">Kaito Ono</span><span class="ui-win__sub">Fixing the bug · 2,210 tokens</span><span class="ui-win__st" data-st>Debugging</span><span class="ui-win__age">18m</span></li>
+                  <li class="ui-win__row" data-row><span class="ui-avatar" data-tone="4">SR</span><span class="ui-win__who">Sofia Rossi</span><span class="ui-win__sub">74 / 100 · 2,624 tokens</span><span class="ui-win__st is-done" data-st>Scored</span><span class="ui-win__age">9m</span></li>
+                  <li class="ui-win__row" data-row><span class="ui-avatar" data-tone="2">DK</span><span class="ui-win__who">Daniel Kim</span><span class="ui-win__sub">69.5 / 100 · 509 tokens</span><span class="ui-win__st is-done" data-st>Scored</span><span class="ui-win__age">10m</span></li>
+                  <li class="ui-win__row" data-row><span class="ui-avatar" data-tone="5">LF</span><span class="ui-win__who">Lena Fischer</span><span class="ui-win__sub">63 / 100 · 1,288 tokens</span><span class="ui-win__st is-done" data-st>Scored</span><span class="ui-win__age">15m</span></li>
+                  <li class="ui-win__row" data-row><span class="ui-avatar" data-tone="1">JT</span><span class="ui-win__who">Jonas Thiel</span><span class="ui-win__sub">Writing prompt 2 · 610 tokens</span><span class="ui-win__st is-you" data-st>Live</span><span class="ui-win__age">4m</span></li>
+                  <li class="ui-win__row" data-row><span class="ui-avatar" data-tone="3">MA</span><span class="ui-win__who">Mei Arai</span><span class="ui-win__sub">88 / 100 · 1,402 tokens</span><span class="ui-win__st is-done" data-st>Scored</span><span class="ui-win__age">22m</span></li>
+                  <li class="ui-win__row" data-row><span class="ui-avatar" data-tone="2">RB</span><span class="ui-win__who">Rafael Brito</span><span class="ui-win__sub">71 / 100 · 3,960 tokens</span><span class="ui-win__st is-done" data-st>Scored</span><span class="ui-win__age">25m</span></li>
+                  <li class="ui-win__row" data-row><span class="ui-avatar" data-tone="5">OH</span><span class="ui-win__who">Omar Haddad</span><span class="ui-win__sub">31.2 / 100 · budget used up</span><span class="ui-win__st is-done" data-st>Scored</span><span class="ui-win__age">14m</span></li>
+                </ul>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="app__pane app__pane--open" data-ui-loop>
+          <div class="ui ui-panel ui-diff" data-ui="diff-review">
+            <div class="ui-diff__head">
+              <svg class="ui-icon ui-diff__fold" viewBox="0 0 16 16" aria-hidden="true"><path d="m4.5 6.25 3.5 3.5 3.5-3.5"/></svg>
+              <span class="ui-diff__tool" aria-hidden="true"><img src="assets/icons/python.svg" alt=""></span>
+              <span class="ui-diff__repo">aarav-mehta</span><i class="ui-diff__slash" aria-hidden="true">/</i>
+              <span class="ui-diff__path"><span class="ui-diff__dir">debug/</span><b>solution.py</b></span>
+              <span class="ui-spacer"></span>
+              <span class="ui-diff__stat"><b class="is-add"><span class="ui-diff__was">+0</span><span class="ui-diff__now">+1</span></b><b class="is-del"><span class="ui-diff__was">&minus;0</span><span class="ui-diff__now">&minus;1</span></b><span class="ui-diff__bar" aria-hidden="true"><i class="is-add"></i><i class="is-del"></i></span></span>
+            </div>
+            <div class="ui-diff__hunk"><span>@@ -1,24 +1,24 @@</span> <em class="ui-diff__sig">def merge_intervals(intervals):</em></div>
+            <div class="ui-diff__lines">
+              <div class="ui-diff__ln"><i>1</i><i>1</i><span class="ui-diff__code" data-i="0"><span class="k">def</span> <span class="f">merge_intervals</span>(intervals):</span></div>
+              <div class="ui-diff__ln"><i>2</i><i>2</i><span class="ui-diff__code" data-i="1"><span class="ui-diff__ind">    </span><span class="s">"""Merge overlapping intervals."""</span></span></div>
+              <div class="ui-diff__ln"><i>3</i><i>3</i><span class="ui-diff__code" data-i="1"><span class="ui-diff__ind">    </span><span class="k">if not</span> intervals:</span></div>
+              <div class="ui-diff__ln"><i>4</i><i>4</i><span class="ui-diff__code" data-i="2"><span class="ui-diff__ind">        </span><span class="k">return</span> []</span></div>
+              <div class="ui-diff__ln"><i>5</i><i>5</i><span class="ui-diff__code" data-i="1"><span class="ui-diff__ind">    </span>intervals = <span class="f">sorted</span>(intervals, key=<span class="k">lambda</span> iv: iv[<span class="n">0</span>])</span></div>
+              <div class="ui-diff__ln"><i>6</i><i>6</i><span class="ui-diff__code" data-i="1"><span class="ui-diff__ind">    </span>merged = [<span class="f">list</span>(intervals[<span class="n">0</span>])]</span></div>
+              <div class="ui-diff__ln"><i>7</i><i>7</i><span class="ui-diff__code" data-i="1"><span class="ui-diff__ind">    </span><span class="k">for</span> start, end <span class="k">in</span> intervals[<span class="n">1</span>:]:</span></div>
+              <div class="ui-diff__ln is-target" data-diff-target><i>8</i><i>8</i><span class="ui-diff__code" data-i="2"><span class="ui-diff__ind">        </span><span class="k">if</span> start <mark class="ui-diff__w">&lt;</mark> merged[<span class="n">-1</span>][<span class="n">1</span>]:</span></div>
+              <div class="ui-diff__sug" data-diff-sug><div class="ui-diff__ln is-add"><i></i><i>8</i><span class="ui-diff__code" data-i="2"><span class="ui-diff__ind">        </span><span class="k">if</span> start <mark class="ui-diff__w">&lt;=</mark> merged[<span class="n">-1</span>][<span class="n">1</span>]:</span></div></div>
+              <div class="ui-diff__thread">
+                <div class="ui-diff__by">
+                  <span class="ui-avatar" data-tone="4">AI</span>
+                  <span class="ui-diff__name">Assistant</span>
+                  <span class="ui-diff__time">prompt 2</span>
+                  <span class="ui-spacer"></span>
+                  <span class="ui-diff__act" data-diff-act>
+                    <button class="ui-btn ui-btn--sm ui-diff__apply" type="button" tabindex="-1" data-diff-apply><span class="ui-diff__lbl">Apply fix</span><i class="ui-diff__spin" aria-hidden="true"></i></button>
+                    <span class="ui-chip ui-diff__done"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="m4 8.4 2.6 2.6L12 5.4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>3 of 3 debug tests pass</span>
+                  </span>
+                </div>
+                <div class="ui-diff__msg">The planted bug made this check strict. <code>&lt;=</code> merges shared endpoints again.</div>
+              </div>
+              <div class="ui-diff__ln"><i>9</i><i>9</i><span class="ui-diff__code" data-i="3"><span class="ui-diff__ind">            </span>merged[<span class="n">-1</span>][<span class="n">1</span>] = <span class="f">max</span>(merged[<span class="n">-1</span>][<span class="n">1</span>], end)</span></div>
+              <div class="ui-diff__ln"><i>10</i><i>10</i><span class="ui-diff__code" data-i="2"><span class="ui-diff__ind">        </span><span class="k">else</span>:</span></div>
+              <div class="ui-diff__ln"><i>11</i><i>11</i><span class="ui-diff__code" data-i="3"><span class="ui-diff__ind">            </span>merged.<span class="f">append</span>([<span>start, end</span>])</span></div>
+              <div class="ui-diff__ln"><i>12</i><i>12</i><span class="ui-diff__code" data-i="1"><span class="ui-diff__ind">    </span><span class="k">return</span> merged</span></div>
+              <div class="ui-diff__ln"><i>13</i><i>13</i><span class="ui-diff__code" data-i="0"></span></div>
+              <div class="ui-diff__ln"><i>14</i><i>14</i><span class="ui-diff__code" data-i="0"><span class="c"># debug_touching_pair: 0-1, 1-2, 5-6</span></span></div>
+              <div class="ui-diff__ln"><i>15</i><i>15</i><span class="ui-diff__code" data-i="0"><span class="c">#   should merge to 0-2, 5-6</span></span></div>
+              <div class="ui-diff__ln"><i>16</i><i>16</i><span class="ui-diff__code" data-i="0"><span class="c"># debug_nested_long: 2-20, 3-4, 5-6, 19-25</span></span></div>
+              <div class="ui-diff__ln"><i>17</i><i>17</i><span class="ui-diff__code" data-i="0"><span class="c">#   should merge to 2-25</span></span></div>
+              <div class="ui-diff__ln"><i>18</i><i>18</i><span class="ui-diff__code" data-i="0"><span class="c"># debug_mixed: 6-8, 1-9, 2-4, 4-7</span></span></div>
+              <div class="ui-diff__ln"><i>19</i><i>19</i><span class="ui-diff__code" data-i="0"><span class="c">#   should merge to 1-9</span></span></div>
+              <div class="ui-diff__ln"><i>20</i><i>20</i><span class="ui-diff__code" data-i="0"></span></div>
+              <div class="ui-diff__ln"><i>21</i><i>21</i><span class="ui-diff__code" data-i="0"><span class="c"># regression suite: 3 public, 6 hidden</span></span></div>
+              <div class="ui-diff__ln"><i>22</i><i>22</i><span class="ui-diff__code" data-i="0"><span class="c"># all 9 pass after the fix</span></span></div>
+              <div class="ui-diff__ln"><i>23</i><i>23</i><span class="ui-diff__code" data-i="0"></span></div>
+              <div class="ui-diff__ln"><i>24</i><i>24</i><span class="ui-diff__code" data-i="0"><span class="c"># tokens in the debug phase: 412</span></span></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="scoring" aria-labelledby="scoring-h">
+    <div class="wrap grid">
+      <div class="span-5">
+        <div class="section-head">
+          <h2 id="scoring-h">Four scores, 100 points</h2>
+          <p>Fixed rules, so the same session always gets the same score.</p>
+        </div>
+        <ul class="rows">
+          <li><span class="rows__name">Prompt quality</span><span class="rows__value">40 points</span></li>
+          <li><span class="rows__name">Prompt improvement</span><span class="rows__value">10 points</span></li>
+          <li><span class="rows__name">Public and hidden tests</span><span class="rows__value">30 points</span></li>
+          <li><span class="rows__name">Debug tests</span><span class="rows__value">20 points</span></li>
+        </ul>
+      </div>
+      <div class="frame frame--split frame--lit span-6 start-7">
+        <div class="stage stage--fade-b" role="img" aria-label="Scorecard for Sofia Rossi: 74 out of 100, with a reason under each score">
+          <div class="ui pf-card">
+            <div class="pf-card__head"><span>Sofia Rossi · Over-prompter</span><span class="pf-card__total">74<small> / 100</small></span></div>
+            <div class="pf-card__row"><b>Prompt quality</b><span>23 / 40</span><div class="pf-card__bar"><i style="width:57%"></i></div><p>Two prompts pasted code the assistant already had; one restated the whole statement.</p></div>
+            <div class="pf-card__row"><b>Prompt improvement</b><span>4.9 / 10</span><div class="pf-card__bar"><i style="width:49%"></i></div><p>One of three revisions named the failing test.</p></div>
+            <div class="pf-card__row"><b>Tests</b><span>26.7 / 30</span><div class="pf-card__bar"><i style="width:89%"></i></div><p>3 of 3 public tests; 5 of 6 hidden, the empty input failed.</p></div>
+            <div class="pf-card__row"><b>Debug</b><span>19.4 / 20</span><div class="pf-card__bar"><i style="width:97%"></i></div><p>Fixed the regression with a full rewrite on the second try.</p></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="context" data-moment="letters-assemble" aria-labelledby="context-h">
+    <div class="wrap">
+      <h2 class="mo-la__type" id="context-h">Assessments on fewer tokens</h2>
+      <p class="mo-la__sub">The assistant gets a diff, a short summary of older turns and only the failing tests: 70% fewer tokens across the five demo candidates.</p>
+      <div class="pf-compare" role="img" aria-label="Five demo candidates: 68,522 tokens if every request resent everything, 20,478 tokens sent">
+        <div class="pf-compare__row"><span>Resending everything</span><span class="pf-compare__bar"><i style="width:100%"></i></span><b>68,522 tokens</b></div>
+        <div class="pf-compare__row is-sent"><span>Sent by PromptForge</span><span class="pf-compare__bar"><i style="width:29.9%"></i></span><b>20,478 tokens</b></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="steps" style="--hm: 2" aria-labelledby="steps-h">
+    <div class="wrap">
+      <div class="section-head"><h2 id="steps-h">One assessment in 3 steps</h2></div>
+      <div class="grid">
+        <article class="card card--row span-4">
+          <span class="step-num">1</span>
+          <h3>Set up the challenge</h3>
+          <p>Write the statement, the public and hidden tests, the bugs to plant and the token budget.</p>
+          <div class="panel"><div class="stage stage--fade-b"><div class="at-rise fit" style="--fit-max:340px;--ax:max(24px, 50% - 170px);--ay:40px">
+            <div class="ui ui-panel ui-checks" data-ui="checklist">
+              <div class="ui-checks__head"><div class="ui-title">Merge Overlapping Intervals</div><span class="ui-spacer"></span><div class="ui-meta" data-checks-count>3 of 4</div></div>
+              <div class="ui-checks__bar"><i data-checks-bar style="--k:0.75"></i></div>
+              <ul class="ui-checks__list">
+                <li class="ui-check is-done"><span class="ui-check__box"><svg viewBox="0 0 16 16"><path d="m4.5 8.2 2.3 2.3 4.7-5"/></svg></span><span class="ui-check__label">Statement and starter code</span></li>
+                <li class="ui-check is-done"><span class="ui-check__box"><svg viewBox="0 0 16 16"><path d="m4.5 8.2 2.3 2.3 4.7-5"/></svg></span><span class="ui-check__label">3 public, 6 hidden tests</span></li>
+                <li class="ui-check is-done"><span class="ui-check__box"><svg viewBox="0 0 16 16"><path d="m4.5 8.2 2.3 2.3 4.7-5"/></svg></span><span class="ui-check__label">2 bugs per language</span></li>
+                <li class="ui-check"><span class="ui-check__box"><svg viewBox="0 0 16 16"><path d="m4.5 8.2 2.3 2.3 4.7-5"/></svg></span><span class="ui-check__label">15,000 tokens, 30 minutes</span></li>
+              </ul>
+            </div>
+          </div></div></div>
+        </article>
+        <article class="card card--row span-4">
+          <span class="step-num">2</span>
+          <h3>Let candidates prompt and debug</h3>
+          <p>They see the budget fall with each prompt and get a hint before a wasteful one goes out.</p>
+          <div class="panel"><div class="stage" role="img" aria-label="Token meter at 72% with a warning and a hint">
+            <div class="ui pf-meter">
+              <div class="pf-meter__top"><span>Tokens left</span><span class="pf-meter__num">4,200</span></div>
+              <div class="pf-meter__bar"><i></i></div>
+              <div class="pf-meter__trend" aria-hidden="true"><i style="height:30%"></i><i style="height:42%"></i><i style="height:36%"></i><i class="is-hi" style="height:96%"></i><i style="height:40%"></i></div>
+              <div class="pf-meter__warn"><b>72% used.</b> About 5 prompts left at your average.</div>
+              <div class="pf-meter__hint"><b>Hint:</b> the assistant already sees your code. Point at the line.</div>
+            </div>
+          </div></div>
+        </article>
+        <article class="card card--row span-4">
+          <span class="step-num">3</span>
+          <h3>Review and export the scorecards</h3>
+          <p>Compare candidates side by side, then download one Excel file with every score and token count.</p>
+          <div class="panel"><div class="stage stage--fade-b"><div class="at-rise fit" style="--fit-max:380px;--ax:max(24px, 50% - 190px);--ay:calc(100% - 180px);--ay-sm:calc(100% - 180px)">
+            <div class="ui ui-notify" data-ui="notify">
+              <ul class="ui-notify__list" data-notify-list>
+                <li class="ui-note"><span class="ui-note__ico"><svg class="ui-icon" viewBox="0 0 16 16"><path d="m3.5 8.4 2.8 2.8 6.2-6.4"/></svg></span><span class="ui-note__text"><span class="ui-note__title">Export ready<time>now</time></span><span class="ui-note__body">5 candidates, 4 sheets, scorecards.xlsx</span></span><span class="ui-btn ui-btn--sm ui-note__btn">Open</span></li>
+                <li class="ui-note"><span class="ui-avatar ui-note__av" data-tone="1">AM</span><span class="ui-note__text"><span class="ui-note__title">Aarav Mehta finished<time>2m</time></span><span class="ui-note__body">96 out of 100, 946 tokens</span></span></li>
+                <li class="ui-note"><span class="ui-avatar ui-note__av" data-tone="5">OH</span><span class="ui-note__text"><span class="ui-note__title">Omar Haddad finished<time>9m</time></span><span class="ui-note__body">Budget used up after 15 prompts</span></span></li>
+              </ul>
+            </div>
+          </div></div></div>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="questions" aria-labelledby="questions-h">
+    <div class="wrap grid">
+      <div class="span-5">
+        <h2 id="questions-h">Questions</h2>
+        <a class="link" href="mailto:hello@promptforge.example">Email the team</a>
+        <div class="frame frame--lit pf-term">
+          <div class="stage"><div class="at-rise fit" style="--fit-max:440px;--ax:max(24px, 50% - 220px);--ay:32px" data-ui-loop>
+            <div class="ui ui-panel ui-term" data-ui="terminal-run">
+              <div class="ui-term__head"><span class="ui-dots" aria-hidden="true"><i></i><i></i><i></i></span><span class="ui-term__title">sandbox</span><span class="ui-meta">python -I</span><span class="ui-spacer"></span><span class="ui-chip ui-chip--plain ui-term__branch">no network</span></div>
+              <div class="ui-term__screen" data-term-screen><div class="ui-term__track" data-term-track>
+                <div class="ui-term__ln ui-term__cmd"><span class="ui-term__cwd">~/<span class="ui-term__up">session/</span>debug</span><span class="ui-term__sig">$</span><span class="ui-term__typed" data-term-cmd>pf submit</span></div>
+                <div class="ui-term__ln ui-term__meter" data-term-out data-term-meter><span class="ui-term__bar" style="--p:1"><i></i></span><span class="ui-term__count" data-term-count>3 of 3 suites</span></div>
+                <div class="ui-term__ln ui-term__log" data-term-out data-term-step><svg class="ui-term__tick" viewBox="0 0 16 16" aria-hidden="true"><path d="m3.5 8.4 2.8 2.8 6.2-6.4"/></svg><span class="ui-term__path">public tests</span><span class="ui-term__n">3 tests</span><span class="ui-term__t">21ms</span></div>
+                <div class="ui-term__ln ui-term__log" data-term-out data-term-step><svg class="ui-term__tick" viewBox="0 0 16 16" aria-hidden="true"><path d="m3.5 8.4 2.8 2.8 6.2-6.4"/></svg><span class="ui-term__path">hidden tests</span><span class="ui-term__n">6 tests</span><span class="ui-term__t">24ms</span></div>
+                <div class="ui-term__ln ui-term__log" data-term-out data-term-step><svg class="ui-term__tick" viewBox="0 0 16 16" aria-hidden="true"><path d="m3.5 8.4 2.8 2.8 6.2-6.4"/></svg><span class="ui-term__path">debug tests</span><span class="ui-term__n">3 tests</span><span class="ui-term__t">20ms</span></div>
+                <div class="ui-term__ln ui-term__gap" data-term-out aria-hidden="true"></div>
+                <div class="ui-term__ln ui-term__sum" data-term-out><span class="ui-term__key">Tests</span><span class="ui-term__val">12 passed</span><span class="ui-term__dim">(12)</span></div>
+                <div class="ui-term__ln ui-term__sum" data-term-out><span class="ui-term__key">Secrets in env</span><span class="ui-term__val">none</span></div>
+                <div class="ui-term__ln ui-term__done" data-term-out data-term-done><span class="ui-term__ok"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="m4.5 8.3 2.4 2.4 4.6-5"/></svg></span><b>Done</b><span class="ui-term__dim">in 0.07s, limit 6s</span></div>
+                <div class="ui-term__ln ui-term__cmd" data-term-next><span class="ui-term__cwd">~/<span class="ui-term__up">session/</span>debug</span><span class="ui-term__sig">$</span><span class="ui-term__typed"></span><i class="ui-term__caret" aria-hidden="true"></i></div>
+              </div></div>
+            </div>
+          </div></div>
+        </div>
+      </div>
+      <div class="faq span-6 start-7">
+        <div class="faq__item"><h3>Which AI powers the coding assistant?</h3><p>Claude when an API key is set; otherwise an offline assistant that answers the same prompt the same way.</p></div>
+        <div class="faq__item"><h3>Can candidates see the hidden tests?</h3><p>No. They see how many passed, never the names or inputs.</p></div>
+        <div class="faq__item"><h3>How is the planted bug chosen?</h3><p>By a hash of the session, so a re-run gets the same bug, and only if it breaks a debug test.</p></div>
+        <div class="faq__item"><h3>Where does candidate code run?</h3><p>In a separate process with no secrets and a 6-second limit, or a container with no network.</p></div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="footer closing footer--dark ground-inverse g2m" id="contact" aria-labelledby="close-h">
+  <div class="wrap">
+    <div class="closing__cta close--word">
+      <div class="section-head--split">
+        <div><h2 id="close-h">Try the demo as a candidate</h2><p class="t-lead">One challenge, 30 minutes, 15,000 tokens. No account needed.</p></div>
+        <a class="btn btn--primary" href="app.html#/join">Try the demo<svg class="m-arrow" viewBox="0 0 12 12" aria-hidden="true"><path class="m-arrow__stem" d="M1 6h8"/><path class="m-arrow__head" d="M4.5 2.5 8 6l-3.5 3.5"/></svg></a>
+      </div>
+      <p class="close__word" aria-hidden="true">PromptForge</p>
+    </div>
+    <div class="closing__links">
+      <div class="grid">
+        <div class="span-4 stack-4">
+          <a class="nav__logo" href="#top"><span class="mark" data-mark="arc" aria-hidden="true"></span>PromptForge</a>
+          <p class="footer__lede">Coding assessments that score how developers work with AI.</p>
+        </div>
+        <div class="span-2 footer__col"><h3>Product</h3><ul><li><a href="#review">Review</a></li><li><a href="#scoring">Scoring</a></li></ul></div>
+        <div class="span-2 footer__col"><h3>Tokens</h3><ul><li><a href="#context">Context engine</a></li><li><a href="#steps">Steps</a></li></ul></div>
+        <div class="span-2 footer__col"><h3>App</h3><ul><li><a href="app.html#/admin">Admin console</a></li><li><a href="app.html#/evaluator">Scorecards</a></li></ul></div>
+        <div class="span-2 footer__col"><h3>Help</h3><ul><li><a href="#questions">Questions</a></li><li><a href="#contact">Contact</a></li></ul></div>
+      </div>
+      <div class="footer__legal">
+        <span>&copy; 2026 PromptForge. Product names and logos are trademarks of their owners.</span>
+      </div>
+    </div>
+  </div>
+</footer>
+
+<script type="module" src="assets/system.js"></script>
+<script type="module" src="assets/motion/motion.js"></script>
+<script type="module" src="assets/layout/layout.js"></script>
+</body>
+</html>

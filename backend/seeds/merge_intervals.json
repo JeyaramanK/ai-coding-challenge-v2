@@ -1,0 +1,502 @@
+{
+  "title": "Merge Overlapping Intervals",
+  "summary": "Collapse a list of [start, end] ranges into the smallest set of non-overlapping ranges.",
+  "difficulty": "medium",
+  "statement_md": "## Merge Overlapping Intervals\n\nA calendar service stores busy slots as `[start, end]` pairs of integers. Write a function that merges every set of overlapping slots and returns the merged slots **sorted by start**.\n\n- Python: `merge_intervals(intervals: list[list[int]]) -> list[list[int]]`\n- JavaScript: `mergeIntervals(intervals)`\n\n### Example\n\n```\ninput:  [[1,3],[2,6],[8,10],[15,18]]\noutput: [[1,6],[8,10],[15,18]]\n```\n\n### Notes\n\n- In every interval, start is never greater than end.\n- Intervals may arrive in any order.\n- Use the AI assistant to write the code. You are scored on the result, on how well you prompt, and on how many tokens you spend.",
+  "languages": [
+    "python",
+    "javascript"
+  ],
+  "entrypoint": {
+    "python": "merge_intervals",
+    "javascript": "mergeIntervals"
+  },
+  "starter_code": {
+    "python": "def merge_intervals(intervals):\n    \"\"\"Merge overlapping [start, end] intervals.\"\"\"\n    # Ask the assistant for an implementation, or write your own.\n    raise NotImplementedError\n",
+    "javascript": "function mergeIntervals(intervals) {\n  // Ask the assistant for an implementation, or write your own.\n  throw new Error(\"not implemented\");\n}\n"
+  },
+  "time_limit_s": 1800,
+  "token_budget": 15000,
+  "per_request_cap": 3000,
+  "ref_solve_tokens": 2500,
+  "warn_levels": [
+    0.7,
+    0.9
+  ],
+  "tests": [
+    {
+      "name": "basic_overlap",
+      "kind": "public",
+      "args": [
+        [
+          [
+            1,
+            3
+          ],
+          [
+            2,
+            6
+          ],
+          [
+            8,
+            10
+          ],
+          [
+            15,
+            18
+          ]
+        ]
+      ],
+      "expected": [
+        [
+          1,
+          6
+        ],
+        [
+          8,
+          10
+        ],
+        [
+          15,
+          18
+        ]
+      ],
+      "weight": 1,
+      "description": "The example from the statement"
+    },
+    {
+      "name": "unsorted_input",
+      "kind": "public",
+      "args": [
+        [
+          [
+            8,
+            10
+          ],
+          [
+            1,
+            3
+          ],
+          [
+            2,
+            6
+          ]
+        ]
+      ],
+      "expected": [
+        [
+          1,
+          6
+        ],
+        [
+          8,
+          10
+        ]
+      ],
+      "weight": 1,
+      "description": "Intervals arrive out of order"
+    },
+    {
+      "name": "touching_intervals",
+      "kind": "public",
+      "args": [
+        [
+          [
+            1,
+            4
+          ],
+          [
+            4,
+            5
+          ]
+        ]
+      ],
+      "expected": [
+        [
+          1,
+          5
+        ]
+      ],
+      "weight": 1,
+      "description": "Intervals that share an endpoint merge"
+    },
+    {
+      "name": "empty_input",
+      "kind": "hidden",
+      "args": [
+        []
+      ],
+      "expected": [],
+      "weight": 1
+    },
+    {
+      "name": "single_interval",
+      "kind": "hidden",
+      "args": [
+        [
+          [
+            5,
+            7
+          ]
+        ]
+      ],
+      "expected": [
+        [
+          5,
+          7
+        ]
+      ],
+      "weight": 1
+    },
+    {
+      "name": "fully_nested",
+      "kind": "hidden",
+      "args": [
+        [
+          [
+            1,
+            10
+          ],
+          [
+            2,
+            3
+          ],
+          [
+            4,
+            8
+          ]
+        ]
+      ],
+      "expected": [
+        [
+          1,
+          10
+        ]
+      ],
+      "weight": 1
+    },
+    {
+      "name": "chain_touching",
+      "kind": "hidden",
+      "args": [
+        [
+          [
+            1,
+            2
+          ],
+          [
+            2,
+            3
+          ],
+          [
+            3,
+            4
+          ]
+        ]
+      ],
+      "expected": [
+        [
+          1,
+          4
+        ]
+      ],
+      "weight": 1
+    },
+    {
+      "name": "negative_values",
+      "kind": "hidden",
+      "args": [
+        [
+          [
+            -5,
+            -1
+          ],
+          [
+            -3,
+            2
+          ],
+          [
+            4,
+            6
+          ]
+        ]
+      ],
+      "expected": [
+        [
+          -5,
+          2
+        ],
+        [
+          4,
+          6
+        ]
+      ],
+      "weight": 1
+    },
+    {
+      "name": "duplicates",
+      "kind": "hidden",
+      "args": [
+        [
+          [
+            1,
+            3
+          ],
+          [
+            1,
+            3
+          ]
+        ]
+      ],
+      "expected": [
+        [
+          1,
+          3
+        ]
+      ],
+      "weight": 1
+    },
+    {
+      "name": "debug_touching_pair",
+      "kind": "debug",
+      "args": [
+        [
+          [
+            0,
+            1
+          ],
+          [
+            1,
+            2
+          ],
+          [
+            5,
+            6
+          ]
+        ]
+      ],
+      "expected": [
+        [
+          0,
+          2
+        ],
+        [
+          5,
+          6
+        ]
+      ],
+      "weight": 1,
+      "description": "Shared endpoints must still merge"
+    },
+    {
+      "name": "debug_nested_long",
+      "kind": "debug",
+      "args": [
+        [
+          [
+            2,
+            20
+          ],
+          [
+            3,
+            4
+          ],
+          [
+            5,
+            6
+          ],
+          [
+            19,
+            25
+          ]
+        ]
+      ],
+      "expected": [
+        [
+          2,
+          25
+        ]
+      ],
+      "weight": 1,
+      "description": "A long interval swallows the short ones inside it"
+    },
+    {
+      "name": "debug_mixed",
+      "kind": "debug",
+      "args": [
+        [
+          [
+            6,
+            8
+          ],
+          [
+            1,
+            9
+          ],
+          [
+            2,
+            4
+          ],
+          [
+            4,
+            7
+          ]
+        ]
+      ],
+      "expected": [
+        [
+          1,
+          9
+        ]
+      ],
+      "weight": 1,
+      "description": "Unsorted, nested and touching at once"
+    }
+  ],
+  "bugs": [
+    {
+      "id": "strict-boundary-py",
+      "lang": "python",
+      "description": "Overlap check changed from <= to <, so intervals that share an endpoint stop merging.",
+      "find": "<=\\s*merged\\[-1\\]\\[1\\]",
+      "replace": "< merged[-1][1]",
+      "keywords": [
+        "touch",
+        "adjacent",
+        "<=",
+        "endpoint",
+        "boundary",
+        "comparison",
+        "debug_touching_pair",
+        "share"
+      ],
+      "fallback_code": "def merge_intervals(intervals):\n    if not intervals:\n        return []\n    intervals = sorted(intervals, key=lambda iv: iv[0])\n    merged = [list(intervals[0])]\n    for start, end in intervals[1:]:\n        if start < merged[-1][1]:\n            merged[-1][1] = max(merged[-1][1], end)\n        else:\n            merged.append([start, end])\n    return merged\n"
+    },
+    {
+      "id": "lost-max-py",
+      "lang": "python",
+      "description": "max() dropped when extending, so a short inner interval shrinks the merged range.",
+      "find": "max\\(\\s*merged\\[-1\\]\\[1\\]\\s*,\\s*end\\s*\\)",
+      "replace": "end",
+      "keywords": [
+        "nested",
+        "contained",
+        "max",
+        "inside",
+        "shrink",
+        "end value",
+        "debug_nested_long",
+        "debug_mixed"
+      ],
+      "fallback_code": "def merge_intervals(intervals):\n    if not intervals:\n        return []\n    intervals = sorted(intervals, key=lambda iv: iv[0])\n    merged = [list(intervals[0])]\n    for start, end in intervals[1:]:\n        if start <= merged[-1][1]:\n            merged[-1][1] = end\n        else:\n            merged.append([start, end])\n    return merged\n"
+    },
+    {
+      "id": "strict-boundary-js",
+      "lang": "javascript",
+      "description": "Overlap check changed from <= to <, so intervals that share an endpoint stop merging.",
+      "find": "<=\\s*last\\[1\\]",
+      "replace": "< last[1]",
+      "keywords": [
+        "touch",
+        "adjacent",
+        "<=",
+        "endpoint",
+        "boundary",
+        "comparison",
+        "debug_touching_pair",
+        "share"
+      ],
+      "fallback_code": "function mergeIntervals(intervals) {\n  if (intervals.length === 0) return [];\n  const items = [...intervals].sort((a, b) => a[0] - b[0]);\n  const merged = [[...items[0]]];\n  for (const [start, end] of items.slice(1)) {\n    const last = merged[merged.length - 1];\n    if (start < last[1]) {\n      last[1] = Math.max(last[1], end);\n    } else {\n      merged.push([start, end]);\n    }\n  }\n  return merged;\n}\n"
+    },
+    {
+      "id": "lost-max-js",
+      "lang": "javascript",
+      "description": "Math.max dropped when extending, so a short inner interval shrinks the merged range.",
+      "find": "Math\\.max\\(\\s*last\\[1\\]\\s*,\\s*end\\s*\\)",
+      "replace": "end",
+      "keywords": [
+        "nested",
+        "contained",
+        "max",
+        "inside",
+        "shrink",
+        "end value",
+        "debug_nested_long",
+        "debug_mixed"
+      ],
+      "fallback_code": "function mergeIntervals(intervals) {\n  if (intervals.length === 0) return [];\n  const items = [...intervals].sort((a, b) => a[0] - b[0]);\n  const merged = [[...items[0]]];\n  for (const [start, end] of items.slice(1)) {\n    const last = merged[merged.length - 1];\n    if (start <= last[1]) {\n      last[1] = end;\n    } else {\n      merged.push([start, end]);\n    }\n  }\n  return merged;\n}\n"
+    }
+  ],
+  "mock": {
+    "features": {
+      "sort": [
+        "sort",
+        "unsorted",
+        "any order",
+        "out of order",
+        "ascending",
+        "not sorted",
+        "random order",
+        "order by start"
+      ],
+      "touching": [
+        "touch",
+        "adjacent",
+        "inclusive",
+        "share an endpoint",
+        "shared endpoint",
+        "same endpoint",
+        "equal endpoint",
+        "<=",
+        "[1,4],[4,5]",
+        "[1, 4], [4, 5]",
+        "touching_intervals",
+        "boundary",
+        "end equals"
+      ],
+      "empty": [
+        "empty",
+        "edge case",
+        "edge-case",
+        "no intervals",
+        "zero intervals",
+        "[]"
+      ]
+    },
+    "empty_guard": {
+      "python": "    if not intervals:\n        return []\n",
+      "javascript": "  if (intervals.length === 0) return [];\n"
+    },
+    "variants": [
+      {
+        "requires": [],
+        "note": "Here is a straightforward merge pass over the intervals.",
+        "code": {
+          "python": "def merge_intervals(intervals):\n    \"\"\"Merge overlapping [start, end] intervals.\"\"\"\n{{EMPTY_GUARD}}    merged = [list(intervals[0])]\n    for start, end in intervals[1:]:\n        if start < merged[-1][1]:\n            merged[-1][1] = max(merged[-1][1], end)\n        else:\n            merged.append([start, end])\n    return merged\n",
+          "javascript": "function mergeIntervals(intervals) {\n{{EMPTY_GUARD}}  const items = intervals;\n  const merged = [[...items[0]]];\n  for (const [start, end] of items.slice(1)) {\n    const last = merged[merged.length - 1];\n    if (start < last[1]) {\n      last[1] = Math.max(last[1], end);\n    } else {\n      merged.push([start, end]);\n    }\n  }\n  return merged;\n}\n"
+        }
+      },
+      {
+        "requires": [
+          "sort"
+        ],
+        "note": "Sorted by start first, then merged in one pass.",
+        "code": {
+          "python": "def merge_intervals(intervals):\n    \"\"\"Merge overlapping [start, end] intervals.\"\"\"\n{{EMPTY_GUARD}}    intervals = sorted(intervals, key=lambda iv: iv[0])\n    merged = [list(intervals[0])]\n    for start, end in intervals[1:]:\n        if start < merged[-1][1]:\n            merged[-1][1] = max(merged[-1][1], end)\n        else:\n            merged.append([start, end])\n    return merged\n",
+          "javascript": "function mergeIntervals(intervals) {\n{{EMPTY_GUARD}}  const items = [...intervals].sort((a, b) => a[0] - b[0]);\n  const merged = [[...items[0]]];\n  for (const [start, end] of items.slice(1)) {\n    const last = merged[merged.length - 1];\n    if (start < last[1]) {\n      last[1] = Math.max(last[1], end);\n    } else {\n      merged.push([start, end]);\n    }\n  }\n  return merged;\n}\n"
+        }
+      },
+      {
+        "requires": [
+          "sort",
+          "touching"
+        ],
+        "note": "Sorted by start, and the overlap check is inclusive so shared endpoints merge.",
+        "code": {
+          "python": "def merge_intervals(intervals):\n    \"\"\"Merge overlapping [start, end] intervals.\"\"\"\n{{EMPTY_GUARD}}    intervals = sorted(intervals, key=lambda iv: iv[0])\n    merged = [list(intervals[0])]\n    for start, end in intervals[1:]:\n        if start <= merged[-1][1]:\n            merged[-1][1] = max(merged[-1][1], end)\n        else:\n            merged.append([start, end])\n    return merged\n",
+          "javascript": "function mergeIntervals(intervals) {\n{{EMPTY_GUARD}}  const items = [...intervals].sort((a, b) => a[0] - b[0]);\n  const merged = [[...items[0]]];\n  for (const [start, end] of items.slice(1)) {\n    const last = merged[merged.length - 1];\n    if (start <= last[1]) {\n      last[1] = Math.max(last[1], end);\n    } else {\n      merged.push([start, end]);\n    }\n  }\n  return merged;\n}\n"
+        }
+      }
+    ]
+  }
+}

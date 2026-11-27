@@ -1,0 +1,414 @@
+{
+ "start": "2026-11-27T20:40:00.135Z",
+ "round": 0,
+ "idle": 0,
+ "errors": 0,
+ "status": "pass",
+ "history": [
+  {
+   "at": "2026-11-27T20:42:11.945Z",
+   "mode": "manual",
+   "status": "pass",
+   "fails": 0,
+   "round": 0,
+   "reused": false,
+   "stopHookActive": false
+  },
+  {
+   "at": "2026-11-27T20:42:18.446Z",
+   "mode": "hook",
+   "host": "claude",
+   "decision": "allow",
+   "reason": "no build is active here",
+   "stopHookActive": true
+  }
+ ],
+ "max": 3,
+ "marker": {
+  "page": "dist/index.html",
+  "url": null,
+  "root": "dist",
+  "kind": "software",
+  "category": "AI-assisted coding assessments",
+  "primary": "Try the demo",
+  "rounds": 3,
+  "start": "2026-11-27T20:40:00.135Z",
+  "by": "gate.mjs --start"
+ },
+ "manual": true,
+ "fp": "49b5cb73f7c879a4",
+ "page": "dist/index.html",
+ "found": {
+  "fails": [
+   {
+    "check": "hero-lines",
+    "where": "section.hero h1",
+    "msg": "the check fills the h1 to 45 characters (this hero's maxChars in heroes.json), not the page's own: it takes 4 lines at 1440, 3 at most",
+    "fix": "the check fills the h1 to this hero's maxChars, not your own: take the next type pairing the deal printed (start.mjs); when the h1 is final and fits, waive it (target: section.hero h1)",
+    "widths": [
+     1440
+    ],
+    "from": "layout",
+    "ids": [
+     "hero-lines"
+    ],
+    "wheres": [
+     "section.hero h1"
+    ]
+   }
+  ],
+  "warns": [
+   {
+    "check": "cut-text",
+    "where": "div.at-rise.to-edge > div.ui.ui-panel > div.ui-chat__input > span.ui-chat__ph \"Ask the assistant\"",
+    "msg": "cut 3px at the bottom by the overflow of section.hero.hero--split > div.wrap > div.hero-text.grid > div.hero__media.span-6: a fragment run out through its panel's edge",
+    "fix": "give the text room: no overflow clipping a line, no line past its box",
+    "widths": [
+     1440
+    ],
+    "from": "consistency"
+   },
+   {
+    "check": "cut-text",
+    "where": "div.ui.ui-panel > div.ui-diff__lines > div.ui-diff__ln:nth-of-type(21) > i:nth-of-type(1) \"19\"",
+    "msg": "cut 3px at the bottom by the overflow of section#review > div.wrap > div.ui.app > div.app__pane.app__pane--open: a fragment run out through its panel's edge (and 2 more like it: \"19\", \"# should merge to 1-9\")",
+    "fix": "give the text room: no overflow clipping a line, no line past its box",
+    "widths": [
+     1440
+    ],
+    "from": "consistency"
+   },
+   {
+    "check": "cut-text",
+    "where": "ul.ui-notify__list > li.ui-note:nth-of-type(1) > span.ui-note__text > span.ui-note__body \"5 candidates, 4 sheets, scorecards.xlsx\"",
+    "msg": "shortened with an ellipsis (and 1 more like it: \"Secrets in env\")",
+    "fix": "give the text room: no overflow clipping a line, no line past its box",
+    "widths": [
+     1440
+    ],
+    "from": "consistency"
+   },
+   {
+    "check": "cut-text",
+    "where": "div.ui.ui-notify > ul.ui-notify__list > li.ui-note:nth-of-type(3) > span.ui-avatar.ui-note__av \"OH\"",
+    "msg": "cut 5px at the bottom by the overflow of section#steps > div.wrap > div.grid > article.card.card--row:nth-of-type(3): a fragment run out through its panel's edge",
+    "fix": "give the text room: no overflow clipping a line, no line past its box",
+    "widths": [
+     1440
+    ],
+    "from": "consistency"
+   },
+   {
+    "check": "cut-text",
+    "where": "h2#questions-h \"Questions\"",
+    "msg": "sits across the edge of a panel behind it",
+    "fix": "give the text room: no overflow clipping a line, no line past its box",
+    "widths": [
+     1440,
+     390
+    ],
+    "from": "consistency"
+   },
+   {
+    "check": "same-action",
+    "where": "div.wrap > div.grid > div.span-6.start-7 > a.link \"See scorecards\"",
+    "msg": "\"See scorecards\" is a button in one place and a text link in another: one action in two looks",
+    "fix": "show one action one way: the same button wherever it repeats, or a text link everywhere",
+    "widths": [
+     1440,
+     390
+    ],
+    "from": "consistency"
+   },
+   {
+    "check": "text-contrast",
+    "where": "div.ui.ui-notify > ul.ui-notify__list > li.ui-note:nth-of-type(3) > span.ui-avatar.ui-note__av \"OH\"",
+    "msg": "26 lines of text in drawn mocks read under 4.5:1 (12 colour pairs), the worst \"OH\" in #b3807f on #5e4a49 at 2.47:1",
+    "fix": "lift the mocks' muted text (labels, meta, initials) to 4.5:1 on their own panel, or set it larger",
+    "widths": [
+     1440
+    ],
+    "from": "consistency"
+   },
+   {
+    "check": "section-gaps",
+    "where": "section#questions / footer#contact",
+    "msg": "285px between these sections, +28% against the median 222px",
+    "fix": "use one gap between sections (all within 25% of each other)",
+    "widths": [
+     1440,
+     390
+    ],
+    "from": "consistency"
+   },
+   {
+    "check": "links",
+    "where": "div.span-2.footer__col:nth-of-type(5) > ul > li:nth-of-type(2) > a \"Contact\"",
+    "msg": "\"Contact\" goes to #contact, the block it already sits in",
+    "fix": "point every link at a real section, page or file",
+    "widths": [
+     1440
+    ],
+    "from": "consistency"
+   },
+   {
+    "check": "nav-labels",
+    "where": "header.nav > div.wrap.nav__bar > a.nav__logo \"PromptForge\"",
+    "msg": "\"PromptForge\" opens a section headed \"Coding tests for AI-assisted developers\"",
+    "fix": "name each nav link after the heading of the section it opens",
+    "widths": [
+     1440
+    ],
+    "from": "consistency"
+   },
+   {
+    "check": "nav-labels",
+    "where": "div.wrap.nav__bar > nav.nav__links > div.nav__item:nth-of-type(1) > a.nav__link \"Product\"",
+    "msg": "\"Product\" opens a section headed \"Every candidate and every fix in one review\"",
+    "fix": "name each nav link after the heading of the section it opens",
+    "widths": [
+     1440
+    ],
+    "from": "consistency"
+   },
+   {
+    "check": "nav-labels",
+    "where": "div.wrap.nav__bar > nav.nav__links > div.nav__item:nth-of-type(2) > a.nav__link \"Scoring\"",
+    "msg": "\"Scoring\" opens a section headed \"Four scores, 100 points\"",
+    "fix": "name each nav link after the heading of the section it opens",
+    "widths": [
+     1440
+    ],
+    "from": "consistency"
+   },
+   {
+    "check": "label-centre",
+    "where": "header.nav > div.wrap.nav__bar > div.nav__actions > a.btn.btn--primary \"Try the demo\"",
+    "msg": "its label sits 18px off-centre (25px of room at the left, 43px at the right)",
+    "fix": "centre the label in its button, or fill the empty side with an icon",
+    "widths": [
+     1440,
+     390
+    ],
+    "from": "consistency"
+   },
+   {
+    "check": "fade-cut",
+    "where": "div.ui-win__main > ul.ui-win__rows > li.ui-win__row:nth-of-type(9) > span.ui-avatar \"OH\"",
+    "msg": "3 lines of div.ui.ui-panel fade out under its edge (\"OH\", \"31.2 / 100 · budget us\", \"Scored\"): drawn at a fraction of #b3807f on #4b3838, half-erased",
+    "fix": "fit the mock's rows inside its panel (fewer rows, a taller panel), or end the fade below the last whole row: no row half-erased",
+    "widths": [
+     1440
+    ],
+    "from": "consistency"
+   },
+   {
+    "check": "fade-cut",
+    "where": "div.ui-diff__lines > div.ui-diff__ln:nth-of-type(20) > span.ui-diff__code > span.c \"# debug_mixed: 6-8, 1-9, 2-4, 4-7\"",
+    "msg": "a line of div.ui.ui-panel fades out under its edge (\"# debug_mixed: 6-8, 1-\"): drawn at a fraction of #a9a9a9 on #0f0f0f, half-erased",
+    "fix": "fit the mock's rows inside its panel (fewer rows, a taller panel), or end the fade below the last whole row: no row half-erased",
+    "widths": [
+     1440
+    ],
+    "from": "consistency"
+   },
+   {
+    "check": "fade-cut",
+    "where": "ul.ui-notify__list > li.ui-note:nth-of-type(3) > span.ui-note__text > span.ui-note__title \"Omar Haddad finished 9m\"",
+    "msg": "a line of div.ui.ui-notify fades out under its edge (\"Omar Haddad finished 9\"): drawn at a fraction of #ffffff on #262626, half-erased",
+    "fix": "fit the mock's rows inside its panel (fewer rows, a taller panel), or end the fade below the last whole row: no row half-erased",
+    "widths": [
+     1440
+    ],
+    "from": "consistency"
+   },
+   {
+    "check": "copy-length",
+    "where": "section#questions \"Questions\"",
+    "msg": "1 section over 90 words a screen outside the UI mocks (\"Questions\" 95); 51 words a screen across the page (305 words in 6 screens): a tech page says it in about 80 or fewer",
+    "fix": "cut every section to its heading, one line and the product UI: the UI says the rest; no second paragraph, no list of feature sentences",
+    "widths": [
+     1440
+    ],
+    "from": "consistency"
+   },
+   {
+    "check": "nav-current",
+    "where": "header.nav",
+    "msg": "the nav stays on screen with 5 links to the page's sections, but never marks the one you are in (no link changes as the page scrolls)",
+    "fix": "mark the link of the section on screen (a colour, a weight or a line under it) as the visitor scrolls",
+    "widths": [
+     1440
+    ],
+    "from": "consistency"
+   },
+   {
+    "check": "progress-bar",
+    "where": "div.panel > div.stage > div.ui.pf-meter > div.pf-meter__bar \"Tokens left 4,200 72% used. About 5 prom\"",
+    "msg": "a progress or meter bar on the page, like the one in \"Tokens left 4,200 72% used. Ab\": the house rules have no drag or progress bars",
+    "fix": "show the figure in words or as a number (\"2 of 5 done\"), not as a bar that fills",
+    "widths": [
+     1440
+    ],
+    "from": "consistency"
+   },
+   {
+    "check": "loop-cycle",
+    "where": "div.hero-text.grid > div.hero__media.span-6 > div.stage.stage--fade-b > div.at-rise.to-edge",
+    "msg": "a fragment loop of 0.9 s: under the 2.5-4 s cycle, it reads as blinking",
+    "fix": "set the loop's cycle to 2.5-4 s (--m-cycle) with every keyframe on it, repeating",
+    "widths": [
+     1440
+    ],
+    "from": "consistency"
+   },
+   {
+    "check": "loop-cycle",
+    "where": "div.span-5 > div.frame.frame--lit > div.stage > div.at-rise.fit",
+    "msg": "a fragment loop of 1.0 s: under the 2.5-4 s cycle, it reads as blinking",
+    "fix": "set the loop's cycle to 2.5-4 s (--m-cycle) with every keyframe on it, repeating",
+    "widths": [
+     1440
+    ],
+    "from": "consistency"
+   },
+   {
+    "check": "action-repeat",
+    "where": "header.nav > div.wrap.nav__bar > div.nav__actions > a.btn.btn--primary:nth-of-type(2) \"try the demo\"",
+    "msg": "\"try the demo\" shows 2 times on the first screen at 1440px (nav, hero): the nav's button and the hero's; nothing else on the screen may repeat it",
+    "fix": "show the action once a screen besides the nav's button: the hero's, the close's or the phone bar's, never all at once",
+    "widths": [
+     1440
+    ],
+    "from": "consistency"
+   },
+   {
+    "check": "hidden-content",
+    "where": "div.ui-diff__sug > div.ui-diff__ln > span.ui-diff__code > span.k \"if\"",
+    "msg": "with scripts switched off (a blocked or failed script) 5 lines stay hidden on screen 2, 1.5 s after load (opacity 0) inside a drawn mock: \"<=\", \"-1\", \"1\": the page shows it only when a script reveals it",
+    "fix": "show the content at rest: the hidden state only under a class the script adds on its live path, never in the plain CSS (prefers-reduced-motion and a script that never runs show the finished page)",
+    "widths": [
+     1440
+    ],
+    "from": "consistency"
+   },
+   {
+    "check": "hidden-content",
+    "where": "div.ui.ui-panel > div.ui-diff__lines > div.ui-diff__ln:nth-of-type(8) > i:nth-of-type(2) \"8\"",
+    "msg": "with reduced motion asked for it stays hidden on screen 2, 0.7 s after it was scrolled to (transparent letters) inside a drawn mock: the page shows it only when a script reveals it",
+    "fix": "show the content at rest: the hidden state only under a class the script adds on its live path, never in the plain CSS (prefers-reduced-motion and a script that never runs show the finished page)",
+    "widths": [
+     1440
+    ],
+    "from": "consistency"
+   },
+   {
+    "check": "cut-text",
+    "where": "div.ui-diff__lines > div.ui-diff__thread > div.ui-diff__by > span.ui-diff__name \"Assistant\"",
+    "msg": "shortened with an ellipsis",
+    "fix": "give the text room: no overflow clipping a line, no line past its box",
+    "widths": [
+     390
+    ],
+    "from": "consistency"
+   },
+   {
+    "check": "cut-text",
+    "where": "div.ui.ui-panel > div.ui-diff__lines > div.ui-diff__ln:nth-of-type(18) > i:nth-of-type(2) \"16\"",
+    "msg": "cut 8px at the bottom by the overflow of section#review > div.wrap > div.ui.app > div.app__pane.app__pane--open: a fragment run out through its panel's edge (and 1 more like it: \"# debug_nested_long: 2-2\")",
+    "fix": "give the text room: no overflow clipping a line, no line past its box",
+    "widths": [
+     390
+    ],
+    "from": "consistency"
+   },
+   {
+    "check": "cut-text",
+    "where": "div.stage.stage--fade-b > div.ui.pf-card > div.pf-card__row:nth-of-type(5) > p \"Fixed the regression with a full rewrite\"",
+    "msg": "cut 8px at the bottom by the overflow of section#scoring > div.wrap.grid > div.frame.frame--split: a fragment run out through its panel's edge",
+    "fix": "give the text room: no overflow clipping a line, no line past its box",
+    "widths": [
+     390
+    ],
+    "from": "consistency"
+   },
+   {
+    "check": "cut-text",
+    "where": "ul.ui-notify__list > li.ui-note:nth-of-type(3) > span.ui-note__text > span.ui-note__title \"Omar Haddad finished 9m\"",
+    "msg": "cut 10px at the bottom by the overflow of section#steps > div.wrap > div.grid > article.card.card--row:nth-of-type(3): a fragment run out through its panel's edge (and 1 more like it: \"9m\")",
+    "fix": "give the text room: no overflow clipping a line, no line past its box",
+    "widths": [
+     390
+    ],
+    "from": "consistency"
+   },
+   {
+    "check": "cta",
+    "where": "section#steps \"One assessment in 3 steps\"",
+    "msg": "a section over 1.5 screens long with no link or button in it",
+    "fix": "add the action: a button in the hero, one on every priced item, one in the closing section",
+    "widths": [
+     390
+    ],
+    "from": "consistency"
+   },
+   {
+    "check": "text-contrast",
+    "where": "div.ui-term__screen > div.ui-term__track > div.ui-term__ln.ui-term__sum:nth-of-type(7) > span.ui-term__val \"12 passed\"",
+    "msg": "17 lines of text in drawn mocks read under 4.5:1 (9 colour pairs), the worst \"12 passed\" in #2a2622 on #0f0f0f at 1.28:1",
+    "fix": "lift the mocks' muted text (labels, meta, initials) to 4.5:1 on their own panel, or set it larger",
+    "widths": [
+     390
+    ],
+    "from": "consistency"
+   },
+   {
+    "check": "fade-cut",
+    "where": "div.ui-msg.ui-msg--bot > span.ui-msg__col > span.ui-chat__answer > span.ui-chat__w:nth-of-type(1) \"Changed\"",
+    "msg": "10 lines of div.ui.ui-panel fade out under its edge (\"Changed\", \"start\", \"end\"): drawn at a fraction of #4f4c48 on #ffffff, half-erased",
+    "fix": "fit the mock's rows inside its panel (fewer rows, a taller panel), or end the fade below the last whole row: no row half-erased",
+    "widths": [
+     390
+    ],
+    "from": "consistency"
+   },
+   {
+    "check": "fade-cut",
+    "where": "div.ui-diff__lines > div.ui-diff__ln:nth-of-type(16) > span.ui-diff__code > span.c \"# debug_touching_pair: 0-1, 1-2, 5-6\"",
+    "msg": "2 lines of div.ui.ui-panel fade out under its edge (\"# debug_touching_pair:\", \"# should merge to 0-2,\"): drawn at a fraction of #a9a9a9 on #0f0f0f, half-erased",
+    "fix": "fit the mock's rows inside its panel (fewer rows, a taller panel), or end the fade below the last whole row: no row half-erased",
+    "widths": [
+     390
+    ],
+    "from": "consistency"
+   }
+  ],
+  "crashed": [],
+  "seconds": {
+   "consistency": 121,
+   "layout": 7
+  }
+ },
+ "open": [],
+ "waived": [
+  {
+   "check": "hero-lines",
+   "where": "section.hero h1",
+   "msg": "the check fills the h1 to 45 characters (this hero's maxChars in heroes.json), not the page's own: it takes 4 lines at 1440, 3 at most",
+   "fix": "the check fills the h1 to this hero's maxChars, not your own: take the next type pairing the deal printed (start.mjs); when the h1 is final and fits, waive it (target: section.hero h1)",
+   "widths": [
+    1440
+   ],
+   "from": "layout",
+   "ids": [
+    "hero-lines"
+   ],
+   "wheres": [
+    "section.hero h1"
+   ],
+   "reason": "The h1 is final: 'Coding tests for AI-assisted developers' (39 characters) sits on 3 lines at 1440 and 2 at 390; the check stress-fills it to the split hero's 45-character maximum."
+  }
+ ],
+ "warnCount": 32,
+ "at": "2026-11-27T20:42:11.946Z"
+}

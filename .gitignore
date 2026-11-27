@@ -1,0 +1,31 @@
+# Python
+backend/.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+.ruff_cache/
+
+# Local data and logs (the demo database is recreated on start)
+*.db
+*.db-wal
+*.db-shm
+*.log
+
+# Node / build output
+node_modules/
+frontend/dist/
+
+# Local QA artefacts (screenshots used in the docs live in docs/screenshots)
+frontend/shots/
+**/.taste-skill/chrome-*/
+**/.taste-skill/consistency/
+**/.taste-skill/layout/
+frontend/public/.taste-skill/
+
+# Secrets and editor files
+.env
+.env.*
+.vscode/
+.idea/
+.DS_Store
+**/.taste-skill/gate/

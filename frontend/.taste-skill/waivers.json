@@ -1,0 +1,7 @@
+[
+  {
+    "check": "hero-lines",
+    "target": "section.hero h1",
+    "reason": "The h1 is final: 'Coding tests for AI-assisted developers' (39 characters) sits on 3 lines at 1440 and 2 at 390; the check stress-fills it to the split hero's 45-character maximum."
+  }
+]

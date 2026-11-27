@@ -1,0 +1,5 @@
+node_modules/
+dist/
+shots/
+.taste-skill/chrome-*
+public/.taste-skill/consistency/
